@@ -18,3 +18,5 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+persdict.dat
+woerterbuch.txt

@@ -1,0 +1,69 @@
+.TH WOERTERBUCH 1 "Dezember 2026" "dotfiles" "dotfiles"
+.nh
+.SH NAME
+woerterbuch \- eigenes Wörterbuch der Rechtschreibprüfung von Brave über eine Wortliste auf mehreren Rechnern abgleichen
+.SH ÜBERSICHT
+.B woerterbuch
+.RB [ \-\-probe ]
+.RB [ \-\-dazu
+.IR DATEI ]...
+.SH BESCHREIBUNG
+Brave speichert Wörter, die über „Zum Wörterbuch hinzufügen“ dazukommen, wie
+Chromium in der Datei
+.B Custom Dictionary.txt
+im Profilordner: ein Wort je Zeile, bytewise sortiert, am Ende eine Zeile
+.B checksum_v1 =
+mit der MD5-Summe aller Wortzeilen davor. Stimmt die Summe nicht, verwirft
+Brave die Datei und lädt die Sicherung
+.BR "Custom Dictionary.txt.backup" .
+.PP
+.B woerterbuch
+vereinigt die Wörter aus dieser Datei und aus einer Wortliste, die über die
+Nextcloud auf allen Rechnern liegt, und schreibt das Ergebnis in beide Dateien,
+für Brave mit neu berechneter Prüfsumme. Beide Dateien werden erst neben dem
+Ziel geschrieben und dann umbenannt. Auf jedem Rechner aufgerufen, kommen so
+die Wörter aller Rechner zusammen.
+.PP
+Weil nur vereinigt wird, kehrt ein Wort, das auf einem Rechner gelöscht wurde,
+zurück, solange es in der Liste oder auf einem anderen Rechner steht. Zum
+Löschen das Wort aus der Liste und bei geschlossenem Brave aus allen
+Wörterbüchern nehmen, etwa über
+.B brave://settings/editDictionary
+und danach auf allen Rechnern aufrufen.
+.PP
+Brave muss geschlossen sein, wenn sich sein Wörterbuch ändert, sonst
+überschreibt es die Datei beim Beenden. Läuft Brave, schreibt das Programm nur
+die Liste und meldet, dass Brave zu schließen ist. Ausgelassen werden Wörter
+mit Leerzeichen am Rand oder mit mehr als 99 Byte, die Chromium nicht annimmt.
+.SH OPTIONEN
+.TP
+.B \-\-probe
+nur zählen und zeigen, nichts schreiben.
+.TP
+.BI \-\-dazu " DATEI"
+Wörter aus DATEI aufnehmen, ein Wort je Zeile, mehrfach möglich. So lässt sich
+etwa das Wörterbuch
+.B persdict.dat
+aus einem Firefox-Profil übernehmen.
+.SH UMGEBUNG
+.TP
+.B WOERTERBUCH
+Wortliste statt
+.BR ~/Nextcloud/Wolkenstadt/Dokumente/Arbeitsorganisation/woerterbuch.txt .
+Ihr Ordner muss schon existieren.
+.TP
+.B BRAVE_PROFIL
+Profilordner statt
+.BR ~/.config/BraveSoftware/Brave\-Browser/Default .
+.SH RÜCKGABEWERT
+0, wenn abgeglichen wurde oder nichts zu tun war, 1, wenn Profil oder Ordner der
+Liste fehlen, 2, wenn Brave läuft und sein Wörterbuch hätte geändert werden
+müssen.
+.SH BEISPIELE
+.nf
+woerterbuch \-\-probe
+woerterbuch \-\-dazu ~/.mozilla/firefox/PROFIL/persdict.dat
+woerterbuch
+.fi
+.SH SIEHE AUCH
+.BR repos\-abgleich (1)

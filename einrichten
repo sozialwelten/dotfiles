@@ -1,7 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Setzt ~/.vimrc als Verknüpfung auf die vimrc in diesem Repo, installiert
-# vim-plug, falls es fehlt, und im Terminal die Plugins aus der vimrc.
+# Setzt ~/.vimrc als Verknüpfung auf die vimrc in diesem Repo, verknüpft
+# woerterbuch nach ~/bin und seine Manpage, installiert vim-plug, falls es
+# fehlt, und im Terminal die Plugins aus der vimrc.
 # Eine eigene ~/.vimrc mit anderem Inhalt wird vorher weggesichert.
 cd "$(dirname "$0")" || exit 1
 repo=$PWD
@@ -23,6 +24,17 @@ else
     ln -s "$repo/vimrc" "$ziel"
     echo "vimrc: verknüpft"
 fi
+
+mkdir -p "$HOME/bin" "$HOME/.local/share/man/man1"
+for paar in "woerterbuch:$HOME/bin/woerterbuch" "man/woerterbuch.1:$HOME/.local/share/man/man1/woerterbuch.1"; do
+    quelle="$repo/${paar%%:*}"; ziel_v="${paar#*:}"
+    if [ -e "$ziel_v" ] && [ ! -L "$ziel_v" ]; then
+        echo "$(basename "$ziel_v"): eigene Datei vorhanden, nicht ersetzt"
+    else
+        ln -sfn "$quelle" "$ziel_v"
+        echo "$(basename "$ziel_v"): verknüpft"
+    fi
+done
 
 plug="$HOME/.vim/autoload/plug.vim"
 if [ ! -f "$plug" ]; then

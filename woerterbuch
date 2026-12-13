@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""woerterbuch: eigenes Wörterbuch der Rechtschreibprüfung von Brave mit einer
+Wortliste abgleichen, die über die Nextcloud auf mehreren Rechnern liegt.
+
+Vereinigt die Wörter aus Braves „Custom Dictionary.txt“ und aus der Liste und
+schreibt das Ergebnis in beide Dateien zurück, für Brave mit der Prüfsumme, die
+Chromium erwartet. Brave muss dafür geschlossen sein, sonst überschreibt es die
+Datei beim Beenden. Ausführlich in man woerterbuch.
+"""
+import argparse
+import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+PRAEFIX = "checksum_v1 = "
+MAX_BYTES = 99  # längere Wörter verwirft Chromium
+
+LISTE = Path(os.environ.get(
+    "WOERTERBUCH",
+    Path.home() / "Nextcloud/Wolkenstadt/Dokumente/Arbeitsorganisation/woerterbuch.txt"))
+PROFIL = Path(os.environ.get(
+    "BRAVE_PROFIL",
+    Path.home() / ".config/BraveSoftware/Brave-Browser/Default"))
+
+
+def gueltig(w):
+    return bool(w) and w == w.strip() and len(w.encode("utf-8")) <= MAX_BYTES
+
+
+def sortiert(woerter):
+    # Chromium hält die Wörter in einem std::set<std::string>, also bytewise sortiert
+    return sorted(woerter, key=lambda w: w.encode("utf-8"))
+
+
+def lies_brave(pfad):
+    if not pfad.exists():
+        return set(), "fehlt"
+    t = pfad.read_text(encoding="utf-8")
+    i = t.rfind(PRAEFIX)
+    if i < 0:
+        inhalt, zustand = t, "ohne Prüfsumme"
+    else:
+        inhalt, summe = t[:i], t[i + len(PRAEFIX):].strip()
+        ok = hashlib.md5(inhalt.encode("utf-8")).hexdigest() == summe
+        zustand = "Prüfsumme stimmt" if ok else "Prüfsumme falsch, Wörter trotzdem übernommen"
+    return {w for w in inhalt.split("\n") if w}, zustand
+
+
+def lies_liste(pfad):
+    if not pfad.exists():
+        return set()
+    return {z.strip() for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()}
+
+
+def schreibe(pfad, text):
+    tmp = pfad.with_name(pfad.name + ".neu")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, pfad)
+
+
+def brave_laeuft():
+    return subprocess.run(["pgrep", "-x", "brave"], capture_output=True).returncode == 0
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        prog="woerterbuch",
+        description="Brave-Wörterbuch mit der Wortliste in der Nextcloud abgleichen.")
+    ap.add_argument("--probe", action="store_true", help="nur zeigen, nichts schreiben")
+    ap.add_argument("--dazu", metavar="DATEI", action="append", default=[],
+                    help="Wörter aus DATEI aufnehmen, ein Wort je Zeile, mehrfach möglich")
+    a = ap.parse_args()
+
+    brave_datei = PROFIL / "Custom Dictionary.txt"
+    if not PROFIL.is_dir():
+        sys.exit(f"Brave-Profil fehlt: {PROFIL}")
+    if not LISTE.parent.is_dir():
+        sys.exit(f"Ordner der Liste fehlt: {LISTE.parent}")
+
+    b, zustand = lies_brave(brave_datei)
+    l = lies_liste(LISTE)
+    d = set()
+    for f in a.dazu:
+        d |= lies_liste(Path(f))
+
+    alle = b | l | d
+    ungueltig = sortiert(w for w in alle if not gueltig(w))
+    alle = {w for w in alle if gueltig(w)}
+
+    print(f"Brave:  {len(b):5} Wörter ({zustand}), {brave_datei}")
+    print(f"Liste:  {len(l):5} Wörter, {LISTE}")
+    if a.dazu:
+        print(f"dazu:   {len(d):5} Wörter aus {', '.join(a.dazu)}")
+    print(f"gesamt: {len(alle):5} Wörter, neu für Brave {len(alle - b)}, neu für die Liste {len(alle - l)}")
+    for w in ungueltig:
+        print(f"  ausgelassen, Leerzeichen am Rand oder über {MAX_BYTES} Byte: {w!r}")
+
+    if a.probe:
+        print("Probelauf, nichts geschrieben")
+        return 0
+    if alle == b and alle == l:
+        print("beide schon gleich, nichts geschrieben")
+        return 0
+    woerter = sortiert(alle)
+    if alle != l:
+        schreibe(LISTE, "".join(w + "\n" for w in woerter))
+        print("Liste geschrieben")
+    if alle != b:
+        if brave_laeuft():
+            print("Brave läuft, sein Wörterbuch bleibt unverändert. Brave ganz schließen und noch einmal aufrufen.", file=sys.stderr)
+            return 2
+        inhalt = "".join(w + "\n" for w in woerter)
+        schreibe(brave_datei, inhalt + PRAEFIX + hashlib.md5(inhalt.encode("utf-8")).hexdigest())
+        print("Brave-Wörterbuch geschrieben")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
