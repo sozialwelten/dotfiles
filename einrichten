@@ -1,0 +1,45 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Setzt ~/.vimrc als Verknüpfung auf die vimrc in diesem Repo, installiert
+# vim-plug, falls es fehlt, und im Terminal die Plugins aus der vimrc.
+# Eine eigene ~/.vimrc mit anderem Inhalt wird vorher weggesichert.
+cd "$(dirname "$0")" || exit 1
+repo=$PWD
+ziel="$HOME/.vimrc"
+
+if [ -L "$ziel" ] && [ "$(readlink -f "$ziel")" = "$repo/vimrc" ]; then
+    echo "vimrc: Verknüpfung besteht schon"
+else
+    if [ -e "$ziel" ] || [ -L "$ziel" ]; then
+        if [ -f "$ziel" ] && cmp -s "$ziel" vimrc; then
+            rm "$ziel"
+            echo "vimrc: eigene Datei war gleich, ersetzt"
+        else
+            sicherung="$HOME/.vimrc.vorher-$(date +%F_%H%M%S)"
+            mv "$ziel" "$sicherung"
+            echo "vimrc: eigene Datei weicht ab, gesichert als $sicherung"
+        fi
+    fi
+    ln -s "$repo/vimrc" "$ziel"
+    echo "vimrc: verknüpft"
+fi
+
+plug="$HOME/.vim/autoload/plug.vim"
+if [ ! -f "$plug" ]; then
+    if curl -fsSLo "$plug" --create-dirs \
+        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim; then
+        echo "vim-plug: installiert"
+    else
+        echo "vim-plug: Download fehlgeschlagen" >&2
+        exit 1
+    fi
+else
+    echo "vim-plug: vorhanden"
+fi
+
+if [ -t 0 ] && [ -t 1 ]; then
+    vim +PlugInstall +qall
+    echo "Plugins: installiert oder schon vorhanden"
+else
+    echo "Plugins: kein Terminal, später mit vim +PlugInstall +qall nachholen"
+fi

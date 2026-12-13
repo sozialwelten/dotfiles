@@ -1,131 +1,24 @@
-# Systemdateien
-Persönliche Systemkonfigurationsdateien und Backup wichtiger Einstellungen.
+# dotfiles
 
-## Inhalt
-- `persdict.dat` - Firefox persönliches Wörterbuch
-- `bash_aliases` - Bash-Aliase und Shortcuts
-- `.vimrc` - Vim-Konfiguration mit Plugins
-- `nixos/` - NixOS System-Konfiguration
+Einstellungen für vim, gemeinsam für zwei Rechner mit Debian und Ubuntu.
 
-## Verwendung
+| Datei | Inhalt |
+|---|---|
+| `vimrc` | vim-Einstellungen. Plugins über [vim-plug](https://github.com/junegunn/vim-plug): Farbschema skull-vim, Dateibaum NERDTree, Suche mit fzf, Statuszeile vim-airline, Git mit vim-fugitive und vim-gitgutter, vim-commentary (Kommentieren mit `gc`), vim-surround, auto-pairs, Syntax mit vim-polyglot und python-syntax, Prüfung mit ALE |
+| `einrichten` | setzt `~/.vimrc` als Verknüpfung auf `vimrc` in diesem Repo, installiert vim-plug, falls es fehlt, und im Terminal die Plugins |
+| `persdict.dat` | persönliches Wörterbuch der Rechtschreibprüfung aus Firefox, derzeit auf keinem Rechner eingerichtet |
 
-### NixOS-Konfiguration
+## Einrichtung
 
-**Installation auf neuem NixOS System:**
-```bash
-# Repo klonen
-cd ~
-git clone git@github.com:sozialwelten/dotfiles.git
+    git clone git@github.com:sozialwelten/dotfiles.git ~/Arbeitsmappe_Lokal/Code/dotfiles
+    ~/Arbeitsmappe_Lokal/Code/dotfiles/einrichten
 
-# Symlink zur System-Config erstellen
-sudo ln -sf ~/dotfiles/nixos/configuration.nix /etc/nixos/configuration.nix
+Liegt schon eine eigene `~/.vimrc` da, ersetzt `einrichten` sie nur, wenn sie mit der im Repo übereinstimmt. Weicht sie ab, wird sie als `~/.vimrc.vorher-DATUM` gesichert. Weil `~/.vimrc` auf das Repo zeigt, gilt eine Änderung an `vimrc` sofort und lässt sich mit Git auf den anderen Rechner bringen.
 
-# System neu bauen
-sudo nixos-rebuild switch
-```
+vim-plug lädt `einrichten` von GitHub, die Plugins lädt vim-plug beim ersten `vim +PlugInstall +qall`. Das Plugin fzf holt dabei sein eigenes Programm. Nötig ist ein vollständiges vim, `vim.tiny` lädt keine Plugins.
 
-**Änderungen vornehmen:**
-```bash
-# Config bearbeiten
-vim ~/dotfiles/nixos/configuration.nix
+Shell-Aliase stehen nicht in diesem Repo, weil sie persönliche Pfade enthalten. Eine frühere NixOS-Konfiguration und alte Aliase liegen in der Git-Geschichte, zuletzt in Commit `7ae1010`.
 
-# System neu bauen
-sudo nixos-rebuild switch
+## Lizenz
 
-# Änderungen committen
-cd ~/dotfiles
-git add nixos/
-git commit -m "Update NixOS configuration"
-git push
-```
-
-**Hinweis:** Die `hardware-configuration.nix` ist gerätespezifisch. Bei neuem Gerät die vorhandene `/etc/nixos/hardware-configuration.nix` behalten oder anpassen.
-
-### Firefox Wörterbuch wiederherstellen
-```bash
-cp persdict.dat ~/.mozilla/firefox/XXXXXXXX.default/
-```
-
-### Bash-Aliase aktivieren
-```bash
-cp bash_aliases ~/.bash_aliases
-source ~/.bashrc
-```
-
-### Vim-Konfiguration installieren
-```bash
-# 1. vim-plug Plugin Manager installieren
-curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
-    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-
-# 2. .vimrc kopieren
-cp .vimrc ~/.vimrc
-
-# 3. Vim öffnen und Plugins installieren
-vim
-:PlugInstall
-# Vim neu starten
-```
-
-## Vim-Konfiguration
-
-### Features
-- Hybrid Zeilennummerierung (absolute + relative)
-- Maus-Unterstützung & System-Zwischenablage
-- Persistentes Undo
-- Python-optimiert (PEP 8, 4 Spaces)
-- Dunkles Theme (skull-vim)
-- File Explorer (NERDTree)
-- Git-Integration (Fugitive, GitGutter)
-- Auto-Close Klammern
-
-### Wichtigste Keybindings
-**Leader Key = Space**
-
-| Keybinding | Aktion |
-|------------|--------|
-| `Space + w` | Speichern |
-| `Space + e` | File Explorer toggle |
-| `Space + f` | Dateisuche (wenn fzf installiert) |
-| `Space + b` | Buffer-Liste |
-| `gcc` | Zeile kommentieren |
-| `Ctrl + h/j/k/l` | Zwischen Splits navigieren |
-
-### Plugins
-- **skull-vim** - Theme
-- **vim-airline** - Statusleiste
-- **NERDTree** - File Explorer
-- **fzf.vim** - Fuzzy Finder (optional)
-- **vim-fugitive** - Git-Integration
-- **vim-commentary** - Kommentieren
-- **vim-surround** - Klammern/Quotes bearbeiten
-- **auto-pairs** - Auto-Close
-- **ALE** - Python Linting (optional)
-- **vim-polyglot** - Multi-Language Support
-
-### Optionale Tools (für volle Funktionalität)
-
-**FZF & Ripgrep** (bessere Dateisuche):
-```bash
-sudo apt install fzf ripgrep  # Debian/Ubuntu
-brew install fzf ripgrep      # macOS
-```
-
-**Python Linting/Formatting** (ALE Support):
-```bash
-pip install flake8 pylint black isort
-```
-
-Ohne diese Tools funktioniert Vim trotzdem - du verlierst nur Fuzzy-Finding (`Space + f`) und Python-Linting.
-
-### Vim-Befehle für Anfänger
-```vim
-:w              " Speichern
-:q              " Beenden
-:wq             " Speichern & Beenden
-:PlugInstall    " Plugins installieren
-:PlugUpdate     " Plugins aktualisieren
-```
-
----
-*Letzte Aktualisierung: Januar 2025*
+GPL-3.0-or-later, Lizenztext in `LICENSE`. Die Plugins gehören nicht zum Repo und stehen unter ihren eigenen Lizenzen.
