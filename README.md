@@ -19,9 +19,9 @@ vim-plug lädt `einrichten` von GitHub, die Plugins lädt vim-plug beim ersten `
 
 ## Wörterbuch
 
-Brave speichert eigene Wörter in `Custom Dictionary.txt` im Profilordner, mit einer MD5-Prüfsumme am Ende. `woerterbuch` vereinigt diese Wörter mit einer Wortliste außerhalb des Repos, standardmäßig `~/Nextcloud/Wolkenstadt/Dokumente/Arbeitsorganisation/woerterbuch.txt`, und schreibt das Ergebnis in beide Dateien zurück. Die Liste gleicht der Nextcloud-Client zwischen den Rechnern ab, deshalb kommen die Wörter aller Rechner zusammen, wenn `woerterbuch` auf jedem aufgerufen wird. Brave muss dabei geschlossen sein. Die Liste liegt bewusst außerhalb des Repos, weil ein persönliches Wörterbuch nicht in ein öffentliches Repo gehört. `.gitignore` schließt `persdict.dat` und `woerterbuch.txt` zusätzlich aus.
+Brave speichert eigene Wörter in `Custom Dictionary.txt` im Profilordner, mit einer MD5-Prüfsumme am Ende. `woerterbuch` vereinigt diese Wörter mit einer Wortliste außerhalb des Repos, deren Pfad die Umgebungsvariable `WOERTERBUCH` nennt, und schreibt das Ergebnis in beide Dateien zurück. Die Liste gleicht der Nextcloud-Client zwischen den Rechnern ab, deshalb kommen die Wörter aller Rechner zusammen, wenn `woerterbuch` auf jedem aufgerufen wird. Brave muss dabei geschlossen sein. Die Liste liegt bewusst außerhalb des Repos, weil ein persönliches Wörterbuch nicht in ein öffentliches Repo gehört. `.gitignore` schließt `persdict.dat` und `woerterbuch.txt` zusätzlich aus.
 
-Shell-Aliase stehen nicht in diesem Repo, weil sie persönliche Pfade enthalten. Eine frühere NixOS-Konfiguration und alte Aliase liegen in der Git-Geschichte, zuletzt in Commit `73a02aa`.
+Shell-Aliase stehen nicht in diesem Repo, weil sie persönliche Pfade enthalten. Aus demselben Grund hat `woerterbuch` keinen Vorgabewert für die Liste: `WOERTERBUCH` gehört in eine persönliche Alias-Datei. Eine frühere NixOS-Konfiguration und alte Aliase liegen in der Git-Geschichte, zuletzt in Commit `73a02aa`.
 
 ## Lizenz
 

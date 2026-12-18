@@ -18,9 +18,8 @@ from pathlib import Path
 PRAEFIX = "checksum_v1 = "
 MAX_BYTES = 99  # längere Wörter verwirft Chromium
 
-LISTE = Path(os.environ.get(
-    "WOERTERBUCH",
-    Path.home() / "Nextcloud/Wolkenstadt/Dokumente/Arbeitsorganisation/woerterbuch.txt"))
+# Der Ort der Wortliste ist persönlich und steht deshalb nicht im Repo, sondern in WOERTERBUCH
+LISTE = Path(os.environ["WOERTERBUCH"]).expanduser() if os.environ.get("WOERTERBUCH") else None
 PROFIL = Path(os.environ.get(
     "BRAVE_PROFIL",
     Path.home() / ".config/BraveSoftware/Brave-Browser/Default"))
@@ -77,6 +76,8 @@ def main():
     brave_datei = PROFIL / "Custom Dictionary.txt"
     if not PROFIL.is_dir():
         sys.exit(f"Brave-Profil fehlt: {PROFIL}")
+    if LISTE is None:
+        sys.exit("WOERTERBUCH ist nicht gesetzt: Pfad der Wortliste, etwa in der persönlichen Alias-Datei")
     if not LISTE.parent.is_dir():
         sys.exit(f"Ordner der Liste fehlt: {LISTE.parent}")
 
